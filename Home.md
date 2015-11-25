@@ -43,6 +43,14 @@ Asset::add('js/some.js', 'footer');
 // adds js asset with custom attributes like type, async and defer
 Asset::add('js/some.js', ['name'=>'footer','type'=>'text/jsx','async'=>'true','defer'=>'false']);
 
+// adds local assets with * character
+Asset::add('js/jquery/jquery-*.min.js');
+Asset::add('jquery-ui/*/jquery-ui.min.js');
+
+// adds cdn assters with * character (limited support)
+Asset::add('https://cdn.roumen.it/repo/jquery/jquery-*.min.js');
+Asset::add('https://cdn.roumen.it/repo/jquery-ui/*/jquery-ui.min.js');
+
 // adds script to 'ready' array (scripts are loaded in $(document).ready() function)
 $script1 = '$("#hello").html("Hello World!")';
 Asset::addScript($script1, 'ready');
