@@ -47,7 +47,7 @@ Asset::add('js/some.js', ['name'=>'footer','type'=>'text/jsx','async'=>'true','d
 Asset::add('js/jquery/jquery-*.min.js');
 Asset::add('jquery-ui/*/jquery-ui.min.js');
 
-// adds cdn assters with * character (limited support)
+// adds cdn assets with * character (limited support)
 Asset::add('https://cdn.roumen.it/repo/jquery/jquery-*.min.js');
 Asset::add('https://cdn.roumen.it/repo/jquery-ui/*/jquery-ui.min.js');
 
