@@ -1,126 +1,161 @@
-# Welcome to the [laravel-assets](http://roumen.it/projects/laravel-assets) wiki!
+# Examples Index
 
-[![Latest Stable Version](https://poser.pugx.org/roumen/asset/version.png)](https://packagist.org/packages/roumen/asset) [![Total Downloads](https://poser.pugx.org/roumen/asset/d/total.png)](https://packagist.org/packages/roumen/asset) [![Build Status](https://travis-ci.org/RoumenDamianoff/laravel-assets.png?branch=master)](https://travis-ci.org/RoumenDamianoff/laravel-assets) [![License](https://poser.pugx.org/roumen/asset/license.png)](https://packagist.org/packages/roumen/asset)
+Welcome to the php-assets examples! This collection provides comprehensive guides for using the php-assets package in various scenarios.
 
+## Getting Started
 
-## How to install
+If you're new to php-assets, start with these examples:
 
-Add the following to your `composer.json` file :
+1. **[Basic Usage](01-basic-usage)** - Learn the fundamentals of adding and outputting assets
+2. **[Asset Groups and Ordering](02-asset-groups)** - Organize assets into groups and control loading order
 
-```json
-"roumen/asset": "dev-master"
-```
+## Core Features
 
-Then register this service provider with Laravel :
+1. **[Cache Busting](03-cache-busting)** - Implement cache busting for updated assets
+2. **[Environment Detection](04-environment-detection)** - Automatic environment-aware behavior
 
-```php
-'Roumen\Asset\AssetServiceProvider',
-```
+## Advanced Topics
 
-and add class alias for easy usage
-```php
-'Asset' => 'Roumen\Asset\Asset',
-```
+1. **[CDN Integration](05-cdn-integration)** - Use Content Delivery Networks for better performance
+2. **[Framework Integration](06-framework-integration)** - Integrate with Laravel, Symfony, and other frameworks
+3. **[Advanced Features](07-advanced-features)** - Wildcard loading, inline scripts, and performance optimization
 
-Don't forget to use ``composer update`` and ``composer dump-autoload`` when is needed!
+## Quick Reference
 
-
-## Example usage
+### Basic Usage
 
 ```php
-// adds css asset (accepts string or array input)
-Asset::add('styles/default.css');
+use Rumenx\Assets\Asset;
 
-// adds less asset (accepts string or array input)
-Asset::add('styles/default.less');
+// Add assets
+Asset::add('css/app.css');
+Asset::add('js/app.js');
 
-// adds js asset (accepts string or array input)
-Asset::add('js/some.js');
-
-// adds js asset to the 'footer' array
-Asset::add('js/some.js', 'footer');
-
-// adds js asset with custom attributes like type, async and defer
-Asset::add('js/some.js', ['name'=>'footer','type'=>'text/jsx','async'=>'true','defer'=>'false']);
-
-// adds local assets with * character
-Asset::add('js/jquery/jquery-*.min.js');
-Asset::add('jquery-ui/*/jquery-ui.min.js');
-
-// adds cdn assets with * character (limited support)
-Asset::add('https://cdn.roumen.it/repo/jquery/jquery-*.min.js');
-Asset::add('https://cdn.roumen.it/repo/jquery-ui/*/jquery-ui.min.js');
-
-// adds script to 'ready' array (scripts are loaded in $(document).ready() function)
-$script1 = '$("#hello").html("Hello World!")';
-Asset::addScript($script1, 'ready');
-
-// loads css assets (place this in your master layout before close head tag) wrapped in <link> tags
-Asset::css();
-
-// loads css assets (place this in your master layout before close head tag) not wrapped in <link> tags and joined using a custom separator
-Asset::cssRaw('\n');
-
-// loads js assets for your header and footer wrapped in <script> tags
-Asset::js();
-Asset::js('header');
-
-// loads js assets for your header and footer not wrapped in <script> tags and joined using a custom separator
-Asset::jsRaw('\n');
-
-// loads all scripts for your header, footer or for your $(document).ready() function
-Asset::scripts('header');
-Asset::scripts('footer');
-Asset::scripts('ready');
-
-// adds an asset as first in its own array
-Asset::addFirst('js/toBeLoadedFirst.js');
-
-// adds an asset before another in its own array
-Asset::addBefore('js/toBeLoadedBefore.js','js/ThisElement.js');
-
-// adds an asset after another in its own array
-Asset::addAfter('js/toBeLoadedAfter.js','js/ThisElement.js');
-
-// set a domain name for your local assets in production environment
-// must end with slash ('/') and point to your files (domain alias, cdn etc.)
-// must be placed before Asset::css() or Asset::js() statements
-Asset::setDomain('http://static.mydomain.ltd/');
-
-// set a cache buster file that contains asset hashes
-// it should be a JSON file should be structured as follows: {"filename.js":"hash","filename.css":"hash",...}
-// if provided, your assets URLs will be appended with "?hash" string (e.g., http://example.com/filename.css?529e54acf891ccc6592f115afa1cc077)
-Asset::setCachebuster(public_path() . '/build/assets.json');
+// Output assets
+echo Asset::css();
+echo Asset::js();
 ```
 
-## Example layout structure
+### With Environment and CDN
 
 ```php
-<!DOCTYPE html>
-<html>
-	<head>
-		<title>Title</title>
-		<!-- css files -->
-		{{ Asset::css() }}
-		<!-- less files -->
-		{{ Asset::less() }}
-		<!-- css styles -->
-		{{ Asset::styles() }}
-		<!-- js files (header) -->
-		{{ Asset::js('header') }}
-		<!-- js scripts (header) -->
-		{{ Asset::scripts('header') }}
-	</head>
-	<body>
-		<!-- content of nested view -->
-		{{ $content }}
+// Production configuration
+if (Asset::getEnvironment() === 'production') {
+    Asset::setDomain('https://cdn.example.com/');
+    Asset::setCachebuster('/path/to/assets.json');
+}
 
-		<!-- js files -->
-		{{ Asset::js() }}
-		<!-- js scripts -->
-		{{ Asset::scripts('footer') }}
-		<!-- jquery scripts -->
-		{{ Asset::scripts('ready') }}
-	</body>
-</html>
+Asset::add('css/app.css');
+Asset::add('js/app.js');
 ```
+
+### Asset Groups
+
+```php
+// Add to specific groups
+Asset::add('js/jquery.min.js', 'header');
+Asset::add('js/app.js');
+Asset::add('js/analytics.js', 'footer');
+
+// Output by group
+echo Asset::js('header');  // Header scripts
+echo Asset::js();          // Default group
+echo Asset::js('footer');  // Footer scripts
+```
+
+## Package Philosophy
+
+The php-assets package follows these principles:
+
+- **Framework-agnostic**: Works with any PHP project
+- **Simple API**: Easy to learn and use
+- **No magic**: Predictable behavior
+- **Performance-focused**: Built-in CDN and cache busting support
+- **Environment-aware**: Automatic detection and optimization
+
+## Common Use Cases
+
+### Laravel Application
+
+```php
+// In a controller or middleware
+Asset::add('css/app.css');
+Asset::add('js/app.js');
+
+// In Blade templates
+{!! Asset::css() !!}
+{!! Asset::js() !!}
+```
+
+### Symfony Application
+
+```php
+// In a controller
+Asset::add('css/app.css');
+Asset::add('js/app.js');
+
+// In Twig templates (with custom extension)
+{{ asset_css()|raw }}
+{{ asset_js()|raw }}
+```
+
+### Plain PHP
+
+```php
+// Configuration
+Asset::setDomain('https://cdn.example.com/');
+Asset::add('css/app.css');
+Asset::add('js/app.js');
+
+// In templates
+<?= Asset::css() ?>
+<?= Asset::js() ?>
+```
+
+## Best Practices
+
+1. **Environment-specific configuration**: Use different settings for development and production
+2. **Group organization**: Organize assets logically (header, footer, admin, etc.)
+3. **CDN usage**: Use CDNs in production for better performance
+4. **Cache busting**: Implement proper cache busting strategy
+5. **Asset ordering**: Pay attention to dependency order (jQuery before Bootstrap, etc.)
+
+## Migration Guide
+
+### From Other Asset Managers
+
+The php-assets package is designed to be a simple replacement for complex asset management systems:
+
+```php
+// Instead of complex configurations
+// Just use the simple API
+Asset::add('css/app.css');
+Asset::add('js/app.js');
+echo Asset::css();
+echo Asset::js();
+```
+
+### From Framework-Specific Solutions
+
+- **Laravel Mix**: Replace `mix()` calls with `Asset::add()`
+- **Symfony AssetMapper**: Replace `asset()` calls with `Asset::add()`
+- **Custom solutions**: Replace with standardized API
+
+## Contributing
+
+Found an issue with these examples or want to add more? Please:
+
+1. Check the [main repository](https://github.com/RumenDamyanov/php-assets)
+2. Open an issue or pull request
+3. Follow the [contributing guidelines](../blob/master/CONTRIBUTING.md)
+
+## Support
+
+- 📖 [Main Documentation](../blob/master/README.md)
+- 🐛 [Report Issues](https://github.com/RumenDamyanov/php-assets/issues)
+- 💝 [Support Development](../blob/master/FUNDING.md)
+- 🔒 [Security Policy](../blob/master/SECURITY.md)
+
+---
+
+**Next Steps**: Start with [Basic Usage](01-basic-usage) if you're new to the package, or jump to any specific example that matches your needs.
